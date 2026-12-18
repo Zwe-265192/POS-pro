@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZMH POS System</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800&family=Padauk:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="logo">
+                🛒 ZMH <span class="dot">POS</span>
+            </div>
+            <div class="header-stats">
+                <div class="stat-box">
+                    <span class="stat-label">ယနေ့ ရောင်းအား</span>
+                    <span class="stat-value" id="todaySales">0 Ks</span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-label">စုစုပေါင်း ပစ္စည်း</span>
+                    <span class="stat-value" id="totalProducts">0</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <div class="main-grid">
+            <!-- Left: Products -->
+            <div class="products-section">
+                <div class="section-header">
+                    <h2>📦 ပစ္စည်းများ</h2>
+                    <button id="addProductBtn" class="btn-primary">➕ ပစ္စည်းအသစ်</button>
+                </div>
+                <input type="text" id="searchProduct" placeholder="🔍 ပစ္စည်းရှာပါ..." class="search-input">
+                <div class="product-grid" id="productGrid"></div>
+            </div>
+
+            <!-- Right: Cart -->
+            <div class="cart-section">
+                <div class="cart-header">
+                    <h2>🛒 ဈေးခြင်းတောင်း</h2>
+                    <button id="clearCartBtn" class="btn-clear">🗑️ ရှင်းမယ်</button>
+                </div>
+                <div class="cart-items" id="cartItems"></div>
+                <div class="cart-summary">
+                    <div class="summary-row">
+                        <span>ပစ္စည်းအရေအတွက်</span>
+                        <span id="cartCount">0</span>
+                    </div>
+                    <div class="summary-row total">
+                        <span>စုစုပေါင်း</span>
+                        <span id="cartTotal">0 Ks</span>
+                    </div>
+                </div>
+                <button id="checkoutBtn" class="btn-checkout" disabled>💰 Checkout</button>
+            </div>
+        </div>
+
+        <!-- Sales History -->
+        <div class="history-section">
+            <h2>📊 ရောင်းအားမှတ်တမ်း</h2>
+            <div class="history-list" id="historyList"></div>
+        </div>
+    </div>
+
+    <!-- Add Product Modal -->
+    <div class="modal" id="productModal">
+        <div class="modal-content">
+            <h2 id="productModalTitle">ပစ္စည်းအသစ်ထည့်</h2>
+            <form id="productForm">
+                <div class="form-group">
+                    <label>ပစ္စည်းနာမည်</label>
+                    <input type="text" id="p_name" required>
+                </div>
+                <div class="form-group">
+                    <label>ဈေးနှုန်း (Ks)</label>
+                    <input type="number" id="p_price" required min="0">
+                </div>
+                <div class="form-group">
+                    <label>Stock (အရေအတွက်)</label>
+                    <input type="number" id="p_stock" required min="0">
+                </div>
+                <div class="form-group">
+                    <label>အမျိုးအစား</label>
+                    <input type="text" id="p_category">
+                </div>
+                <div class="modal-buttons">
+                    <button type="button" id="cancelProductBtn" class="btn-glass">ပယ်ဖျက်</button>
+                    <button type="submit" class="btn-primary">💾 သိမ်းမယ်</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Checkout Modal (COD) -->
+    <div class="modal" id="checkoutModal">
+        <div class="modal-content">
+            <h2>💰 ငွေရှင်းရန်</h2>
+            <form id="checkoutForm">
+                <div class="form-group">
+                    <label>ငွေပေးချေမှုပုံစံ</label>
+                    <select id="paymentMethod">
+                        <option value="Cash">💵 လက်ငင်းငွေပေးချေမှု (Cash)</option>
+                        <option value="COD">🚚 ပစ္စည်းရောက်မှ ငွေပေးချေမှု (COD)</option>
+                    </select>
+                </div>
+
+                <div id="codFields" style="display:none;">
+                    <div class="form-group">
+                        <label>ဖောက်သည်နာမည်</label>
+                        <input type="text" id="c_name">
+                    </div>
+                    <div class="form-group">
+                        <label>ဖုန်းနံပါတ်</label>
+                        <input type="tel" id="c_phone" placeholder="09xxxxxxxxx">
+                    </div>
+                    <div class="form-group">
+                        <label>ပို့ဆောင်ရမည့် လိပ်စာ</label>
+                        <textarea id="c_address" rows="2"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>ပို့ဆောင်ခ (Ks)</label>
+                        <input type="number" id="c_delivery" value="0" min="0">
+                    </div>
+                </div>
+
+                <div class="total-to-pay">
+                    <span>ပေးချေရမည့် စုစုပေါင်း</span>
+                    <span id="finalTotal">0 Ks</span>
+                </div>
+
+                <div class="modal-buttons">
+                    <button type="button" id="cancelCheckoutBtn" class="btn-glass">ပယ်ဖျက်</button>
+                    <button type="submit" class="btn-primary">✅ အတည်ပြုမယ်</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Receipt Modal -->
+    <div class="modal" id="receiptModal">
+        <div class="modal-content receipt-content">
+            <div id="receiptContent"></div>
+            <div class="modal-buttons">
+                <button id="printReceiptBtn" class="btn-primary">🖨️ Print</button>
+                <button id="closeReceiptBtn" class="btn-glass">ပိတ်မယ်</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <p>Created by <strong>ZMH Graphic Design Studio</strong></p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
